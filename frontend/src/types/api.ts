@@ -25,14 +25,12 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
-  /** ISO-8601 instant in UTC. */
   dueDateUtc: string;
   priority: TaskPriority;
   status: TaskStatus;
   isOverdue: boolean;
   createdAtUtc: string;
   updatedAtUtc: string;
-  /** Base64 SQL Server rowversion, echoed back on update for optimistic concurrency. */
   rowVersion: string;
 }
 
@@ -74,7 +72,6 @@ export interface UpdateTaskPayload extends CreateTaskPayload {
   rowVersion: string;
 }
 
-/** RFC 9457 problem document as returned by the API. */
 export interface ProblemDetails {
   type?: string;
   title?: string;

@@ -25,7 +25,6 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// ProblemDetails for every error path: exceptions, model validation, and empty 401/403/404 responses.
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = ctx =>
@@ -41,7 +40,7 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.MapInboundClaims = false; // keep "sub" as "sub"
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -81,9 +80,6 @@ builder.Services.AddSwaggerGen(options =>
     {
         [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = []
     });
-
-    var xml = Path.Combine(AppContext.BaseDirectory, "TaskManagement.Api.xml");
-    if (File.Exists(xml)) options.IncludeXmlComments(xml);
 });
 
 var app = builder.Build();

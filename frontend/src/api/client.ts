@@ -4,21 +4,14 @@ import type { AuthResponse } from '@/types/api';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5080';
 
-/** Main client: attaches the access token and transparently refreshes it on 401. */
 export const api = axios.create({ baseURL: API_URL, headers: { 'Content-Type': 'application/json' } });
 
-/** Bare client for auth endpoints, so a failing refresh can never recurse into the interceptor. */
 export const authClient = axios.create({ baseURL: API_URL, headers: { 'Content-Type': 'application/json' } });
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 let refreshInFlight: Promise<string> | null = null;
 
-/**
- * Exchanges the refresh token for a new pair. Concurrent callers share the same
- * in-flight promise, so N parallel 401s trigger exactly one /refresh call and all
- * N requests are replayed once it resolves.
- */
 export function refreshAccessToken(): Promise<string> {
   if (!refreshInFlight) {
     const refreshToken = tokenStore.getRefreshToken();
@@ -32,7 +25,7 @@ export function refreshAccessToken(): Promise<string> {
         return data.accessToken;
       })
       .catch((error: unknown) => {
-        tokenStore.clear(); // AuthContext observes this and the route guard redirects to /login
+        tokenStore.clear();
         throw error;
       })
       .finally(() => {
@@ -57,7 +50,7 @@ api.interceptors.response.use(
     }
 
     config._retried = true;
-    const token = await refreshAccessToken(); // rejects -> session cleared, original error surfaces below
+    const token = await refreshAccessToken();
     config.headers.Authorization = `Bearer ${token}`;
     return api(config);
   },

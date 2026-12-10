@@ -17,7 +17,6 @@ public interface ITaskService
     Task<TaskSummaryDto> GetSummaryAsync(CancellationToken ct = default);
 }
 
-
 internal sealed class TaskService(
     IAppDbContext db,
     ICurrentUser currentUser,
@@ -81,7 +80,6 @@ internal sealed class TaskService(
         var task = await OwnedTasks.SingleOrDefaultAsync(t => t.Id == id, ct)
                    ?? throw new NotFoundException(TaskResource);
 
-        // Compare against the version the client last saw, not the one we just loaded.
         db.Entry(task).Property(t => t.RowVersion).OriginalValue = request.RowVersion!;
 
         var now = clock.GetUtcNow();
@@ -117,7 +115,6 @@ internal sealed class TaskService(
     {
         var now = clock.GetUtcNow();
 
-        // Single aggregate query: SELECT COUNT(*), COUNT(CASE ...), ... GROUP BY constant.
         var summary = await OwnedTasks.AsNoTracking()
             .GroupBy(_ => 1)
             .Select(g => new TaskSummaryDto(

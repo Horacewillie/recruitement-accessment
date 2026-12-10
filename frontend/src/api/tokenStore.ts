@@ -1,10 +1,5 @@
 import type { AuthResponse, User } from '@/types/api';
 
-/**
- * Access token lives in memory only (not readable after a reload, not persisted).
- * The refresh token and the user profile are kept in localStorage so a reload can
- * silently obtain a new access token. See README for the trade-offs.
- */
 const REFRESH_KEY = 'tm.refreshToken';
 const USER_KEY = 'tm.user';
 

@@ -11,7 +11,6 @@ export const DEFAULT_TASK_QUERY: TaskQuery = {
   pageSize: 10,
 };
 
-/** List query state. Changing any filter resets to page 1. */
 export function useTaskQuery(initial: TaskQuery = DEFAULT_TASK_QUERY) {
   const [query, setQuery] = useState<TaskQuery>(initial);
 

@@ -29,7 +29,6 @@ export function TaskListView() {
     setActionError(null);
     try {
       await tasksApi.remove(task.id);
-      // Deleting the last row of a page: step back instead of showing an empty page.
       if (data && data.items.length === 1 && query.page > 1) setFilter('page', query.page - 1);
       else reload();
     } catch (err) {

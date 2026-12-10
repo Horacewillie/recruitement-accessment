@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace TaskManagement.Infrastructure.Persistence;
 
-/// <summary>Used only by `dotnet ef` so migrations can be generated without booting the API.</summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args)

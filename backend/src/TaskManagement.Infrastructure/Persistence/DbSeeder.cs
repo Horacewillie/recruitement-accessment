@@ -6,10 +6,6 @@ using TaskManagement.Domain.Enums;
 
 namespace TaskManagement.Infrastructure.Persistence;
 
-/// <summary>
-/// Idempotent development seed: creates a demo account with a handful of tasks
-/// only when that account does not exist yet.
-/// </summary>
 public sealed class DbSeeder(AppDbContext db, IPasswordHasher hasher, TimeProvider clock, ILogger<DbSeeder> logger)
 {
     public const string DemoEmail = "demo@taskmanager.local";

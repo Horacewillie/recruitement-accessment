@@ -11,14 +11,12 @@ namespace TaskManagement.Api.Controllers;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 public sealed class TasksController(ITaskService taskService) : ControllerBase
 {
-    /// <summary>List the caller's tasks with search, filters, sorting and paging.</summary>
     [HttpGet]
     [ProducesResponseType<PagedResult<TaskDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<TaskDto>>> List([FromQuery] TaskQuery query, CancellationToken ct)
         => Ok(await taskService.ListAsync(query, ct));
 
-    /// <summary>Counts of the caller's tasks by status, plus overdue.</summary>
     [HttpGet("summary")]
     [ProducesResponseType<TaskSummaryDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<TaskSummaryDto>> Summary(CancellationToken ct)
@@ -39,7 +37,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
         return CreatedAtRoute("GetTask", new { id = task.Id }, task);
     }
 
-    /// <summary>Update a task. Send the RowVersion you last read; a stale value returns 409.</summary>
     [HttpPut("{id:guid}")]
     [ProducesResponseType<TaskDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

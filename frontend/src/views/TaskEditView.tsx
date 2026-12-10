@@ -26,7 +26,6 @@ export function TaskEditView({ id }: { id: string }) {
   const router = useRouter();
   const { data: loaded, error, loading } = useApiQuery((signal) => tasksApi.get(id, signal), [id]);
 
-  // The version currently being edited; replaced when the user reloads after a conflict.
   const [latest, setLatest] = useState<Task | null>(null);
   const task = latest ?? loaded;
 
@@ -46,7 +45,7 @@ export function TaskEditView({ id }: { id: string }) {
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 409) {
-        setConflict(payload); // keep the user's edits so they can decide what to do
+        setConflict(payload);
       } else {
         setApiError(apiErr.message);
         setServerErrors(mapTaskFieldErrors(apiErr.fieldErrors));
@@ -55,7 +54,6 @@ export function TaskEditView({ id }: { id: string }) {
     }
   };
 
-  /** Discard my edits and show the latest saved version. */
   const loadLatest = async () => {
     try {
       setLatest(await tasksApi.get(id));
@@ -66,7 +64,6 @@ export function TaskEditView({ id }: { id: string }) {
     }
   };
 
-  /** Re-apply my edits on top of the latest version (explicit overwrite). */
   const overwrite = async () => {
     if (!conflict) return;
     try {

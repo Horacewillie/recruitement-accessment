@@ -10,7 +10,6 @@ public class User
     public Guid Id { get; private set; }
     public string FullName { get; private set; } = string.Empty;
 
-    /// <summary>Always stored trimmed and lower-cased (see <see cref="NormalizeEmail"/>).</summary>
     public string Email { get; private set; } = string.Empty;
 
     public string PasswordHash { get; private set; } = string.Empty;

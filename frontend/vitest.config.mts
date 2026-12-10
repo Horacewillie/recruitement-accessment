@@ -9,7 +9,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    // A non-UTC zone makes local <-> UTC conversion bugs visible in tests.
     env: { TZ: 'America/New_York' },
   },
 });

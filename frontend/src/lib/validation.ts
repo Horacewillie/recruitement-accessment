@@ -1,7 +1,6 @@
 import { parseLocalInput } from './dates';
 import type { TaskPriority, TaskStatus } from '@/types/api';
 
-/** Mirrors the backend rules (FluentValidation + domain invariants). */
 export const RULES = {
   fullNameMax: 150,
   emailMax: 256,
@@ -83,7 +82,6 @@ export function validateTask(
   if (!values.dueLocal) errors.dueLocal = 'Due date is required.';
   else if (!due) errors.dueLocal = 'Enter a valid date and time.';
   else if (values.dueLocal !== options.originalDueLocal && due.getTime() < now.getTime())
-    // Same rule as the API: a new or changed due date cannot be in the past.
     errors.dueLocal = 'Due date cannot be in the past.';
 
   return errors;

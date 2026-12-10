@@ -17,7 +17,6 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.PasswordHash).HasMaxLength(512).IsRequired();
         builder.Property(u => u.CreatedAtUtc).IsRequired();
 
-        // Email is normalized (trimmed + lower-cased) before it is stored.
         builder.HasIndex(u => u.Email).IsUnique();
 
         builder.HasMany(u => u.Tasks)

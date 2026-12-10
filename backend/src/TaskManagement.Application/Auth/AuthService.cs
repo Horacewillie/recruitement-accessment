@@ -74,8 +74,6 @@ internal sealed class AuthService(
 
         if (stored.IsRevoked)
         {
-            // A rotated/revoked token was presented again: treat as theft and
-            // revoke every active session of this user.
             await RevokeAllActiveTokensAsync(stored.UserId, now, ct);
             await db.SaveChangesAsync(ct);
             throw new AuthenticationFailedException(InvalidRefreshToken);
@@ -97,7 +95,6 @@ internal sealed class AuthService(
         var hash = tokenService.HashRefreshToken(request.RefreshToken);
         var stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.TokenHash == hash, ct);
 
-        // Logout is idempotent: an unknown or already revoked token is not an error.
         if (stored is null || stored.IsRevoked) return;
 
         stored.Revoke(clock.GetUtcNow());

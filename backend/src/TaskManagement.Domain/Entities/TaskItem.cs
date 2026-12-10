@@ -3,10 +3,6 @@ using TaskManagement.Domain.Exceptions;
 
 namespace TaskManagement.Domain.Entities;
 
-/// <summary>
-/// Task aggregate. All invariants (title/description length, due date rules and
-/// status transitions) live here so controllers and services cannot bypass them.
-/// </summary>
 public class TaskItem
 {
     public const int TitleMaxLength = 200;
@@ -60,7 +56,6 @@ public class TaskItem
         TaskItemStatus status,
         DateTimeOffset nowUtc)
     {
-        // Existing tasks may legitimately be overdue; only reject *moving* the due date into the past.
         if (dueDateUtc.ToUniversalTime() != DueDateUtc)
             EnsureDueDateNotInPast(dueDateUtc, nowUtc);
 
@@ -84,11 +79,6 @@ public class TaskItem
         Status = newStatus;
     }
 
-    /// <summary>
-    /// Allowed transitions:
-    /// Pending -> InProgress | Completed, InProgress -> Pending | Completed,
-    /// Completed -> InProgress (re-open). A completed task cannot jump straight back to Pending.
-    /// </summary>
     public static bool CanTransition(TaskItemStatus from, TaskItemStatus to) => (from, to) switch
     {
         _ when from == to => true,

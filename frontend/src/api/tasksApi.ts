@@ -8,7 +8,6 @@ import type {
   UpdateTaskPayload,
 } from '@/types/api';
 
-/** Drops empty values so the URL only carries active filters. */
 function toParams(query: TaskQuery): Record<string, string | number> {
   const params: Record<string, string | number> = {
     sortBy: query.sortBy,

@@ -23,13 +23,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading');
 
   useEffect(() => {
-    // Any change in the token store (login, refresh, failed refresh) updates the UI.
     const unsubscribe = tokenStore.subscribe((u) => {
       setUser(u);
       setStatus(u ? 'authenticated' : 'unauthenticated');
     });
 
-    // On first load the access token is gone (memory only); try to restore the session.
     if (tokenStore.getRefreshToken()) {
       refreshAccessToken().catch(() => undefined);
     } else {

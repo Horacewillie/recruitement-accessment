@@ -22,11 +22,8 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
 
         builder.Property(t => t.RowVersion).IsRowVersion();
 
-        // Supports: list filtered by status ordered by due date, and the overdue count.
         builder.HasIndex(t => new { t.UserId, t.Status, t.DueDateUtc });
-        // Supports: default list ordered by due date without a status filter.
         builder.HasIndex(t => new { t.UserId, t.DueDateUtc });
-        // Supports: sorting by creation date.
         builder.HasIndex(t => new { t.UserId, t.CreatedAtUtc });
     }
 }

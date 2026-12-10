@@ -9,7 +9,6 @@ public sealed class JwtOptions
     [Required] public string Issuer { get; init; } = string.Empty;
     [Required] public string Audience { get; init; } = string.Empty;
 
-    /// <summary>HMAC-SHA256 signing key; must be at least 32 bytes.</summary>
     [Required, MinLength(32)] public string SigningKey { get; init; } = string.Empty;
 
     [Range(1, 60)] public int AccessTokenMinutes { get; init; } = 15;

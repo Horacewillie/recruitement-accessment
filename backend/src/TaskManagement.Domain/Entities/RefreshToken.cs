@@ -1,9 +1,5 @@
 namespace TaskManagement.Domain.Entities;
 
-/// <summary>
-/// A refresh token. Only the SHA-256 hash of the raw token is persisted, so a database
-/// leak does not hand out usable tokens.
-/// </summary>
 public class RefreshToken
 {
     private RefreshToken() { }

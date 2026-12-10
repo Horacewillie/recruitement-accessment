@@ -28,7 +28,7 @@ describe('TaskForm', () => {
       {
         title: 'Plan sprint',
         description: null,
-        dueDateUtc: '2099-01-16T04:00:00.000Z', // 23:00 New York = 04:00Z next day
+        dueDateUtc: '2099-01-16T04:00:00.000Z',
         priority: 'High',
         status: 'Pending',
       },

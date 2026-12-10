@@ -7,15 +7,10 @@ interface QueryState<T> {
   loading: boolean;
 }
 
-/**
- * Minimal data-fetching hook: loading/error state, reload, and request
- * cancellation so a slow earlier response never overwrites a newer one.
- */
 export function useApiQuery<T>(fetcher: (signal: AbortSignal) => Promise<T>, deps: unknown[]) {
   const [state, setState] = useState<QueryState<T>>({ data: null, error: null, loading: true });
   const [version, setVersion] = useState(0);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(fetcher, deps);
 
   useEffect(() => {

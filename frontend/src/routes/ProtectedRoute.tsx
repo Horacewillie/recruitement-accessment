@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { paths } from './paths';
 
-/** Renders children only for signed-in users; otherwise redirects to login with a returnTo. */
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const router = useRouter();

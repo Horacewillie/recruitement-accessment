@@ -6,10 +6,6 @@ using TaskManagement.Domain.Exceptions;
 
 namespace TaskManagement.Api.Infrastructure;
 
-/// <summary>
-/// Maps exceptions to RFC 9457 ProblemDetails. Unknown exceptions become a generic 500
-/// without any internal detail; the traceId lets support correlate it with the logs.
-/// </summary>
 public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
@@ -31,7 +27,7 @@ public sealed class GlobalExceptionHandler(
             _ => Problem(StatusCodes.Status500InternalServerError, "An unexpected error occurred", null)
         };
 
-        if (problem is null) return true; // client went away; nothing to write
+        if (problem is null) return true;
 
         if (problem.Status >= 500)
             logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);

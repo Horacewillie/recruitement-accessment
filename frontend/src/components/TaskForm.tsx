@@ -14,7 +14,6 @@ export interface TaskFormSubmit extends CreateTaskPayload {
 interface Props {
   mode: 'create' | 'edit';
   initialValues: TaskFormValues;
-  /** Errors returned by the API, keyed by form field. */
   serverErrors?: FieldErrors<TaskFormValues>;
   submitting: boolean;
   onSubmit: (payload: TaskFormSubmit, values: TaskFormValues) => void | Promise<void>;

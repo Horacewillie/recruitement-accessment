@@ -4,7 +4,6 @@ using IAppPasswordHasher = TaskManagement.Application.Abstractions.IPasswordHash
 
 namespace TaskManagement.Infrastructure.Auth;
 
-/// <summary>Wraps ASP.NET Core Identity's PBKDF2 (HMAC-SHA512, 100k iterations) hasher.</summary>
 public sealed class PasswordHasherService : IAppPasswordHasher
 {
     private readonly PasswordHasher<User> _hasher = new();

@@ -3,9 +3,6 @@ using TaskManagement.Application.Abstractions;
 
 namespace TaskManagement.Api.Infrastructure;
 
-/// <summary>
-/// Reads the user id from the validated JWT "sub" claim. Never from route, query or body.
-/// </summary>
 public sealed class HttpContextCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
     public Guid UserId
