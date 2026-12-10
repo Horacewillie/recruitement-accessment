@@ -22,7 +22,6 @@ internal static class TestHelpers
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<T>(ApiFactory.Json))!;
 
-    /// <summary>Asserts the body is an RFC 9457 problem document carrying a traceId.</summary>
     public static async Task<JsonElement> AssertProblemAsync(this HttpResponseMessage response, int expectedStatus)
     {
         Assert.Equal(expectedStatus, (int)response.StatusCode);

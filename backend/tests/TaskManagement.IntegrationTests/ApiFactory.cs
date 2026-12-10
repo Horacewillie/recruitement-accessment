@@ -9,10 +9,6 @@ using TaskManagement.Application.Auth;
 
 namespace TaskManagement.IntegrationTests;
 
-/// <summary>
-/// Boots the real API against a real SQL Server. By default a throw-away SQL Server
-/// container is started with Testcontainers; set TEST_SQL_CONNECTION to use an existing server.
-/// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -62,7 +58,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         if (_container is not null) await _container.DisposeAsync();
     }
 
-    /// <summary>brand new auth user</summary>
     public async Task<(HttpClient Client, AuthResponse Auth)> CreateUserClientAsync(string? name = null)
     {
         var client = CreateClient();

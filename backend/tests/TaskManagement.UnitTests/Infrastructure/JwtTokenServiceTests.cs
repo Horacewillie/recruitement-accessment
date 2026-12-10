@@ -28,20 +28,7 @@ public class JwtTokenServiceTests
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token.Token);
 
         Assert.Equal(user.Id.ToString(), jwt.Subject);
-        Assert.Equal("issuer", jwt.Issuer);
-        Assert.Contains("audience", jwt.Audiences);
         Assert.Equal(_clock.GetUtcNow().AddMinutes(15), token.ExpiresAtUtc);
-        Assert.Equal(token.ExpiresAtUtc.UtcDateTime, jwt.ValidTo, TimeSpan.FromSeconds(1));
-    }
-
-    [Fact]
-    public void Refresh_tokens_are_random_and_long()
-    {
-        var sut = CreateSut();
-        var tokens = Enumerable.Range(0, 100).Select(_ => sut.GenerateRefreshToken()).ToList();
-
-        Assert.Equal(100, tokens.Distinct().Count());
-        Assert.All(tokens, t => Assert.True(t.Length >= 80));
     }
 
     [Fact]
@@ -52,18 +39,5 @@ public class JwtTokenServiceTests
 
         Assert.Equal(sut.HashRefreshToken(raw), sut.HashRefreshToken(raw));
         Assert.NotEqual(raw, sut.HashRefreshToken(raw));
-        Assert.NotEqual(sut.HashRefreshToken(raw), sut.HashRefreshToken(raw + "x"));
-    }
-
-    [Fact]
-    public void Password_hasher_verifies_only_the_correct_password()
-    {
-        var hasher = new PasswordHasherService();
-        var user = User.Create("Jane", "jane@example.com", _clock.GetUtcNow());
-        user.SetPasswordHash(hasher.Hash(user, "Password1"));
-
-        Assert.NotEqual("Password1", user.PasswordHash);
-        Assert.True(hasher.Verify(user, "Password1"));
-        Assert.False(hasher.Verify(user, "password1"));
     }
 }

@@ -84,8 +84,8 @@ npm run typecheck
 
 What the tests cover:
 
-- **Unit:** task invariants (title and description limits, due date not in the past, status transitions), overdue calculation, request validators, JWT contents and expiry, refresh token randomness and hashing, password hashing, and the auth service (rotation, reuse detection, expiry, logout).
-- **Integration:** user isolation (user B gets 404 on read, update and delete of user A's task), case-insensitive search, status and priority filters, sorting, pagination metadata, 409 on a stale RowVersion, 400/401/404/409 ProblemDetails with `traceId`, refresh rotation and logout revocation, and summary counts including overdue.
+- **Unit (9):** due date not in the past, completed tasks cannot go back to Pending, editing keeps an existing past due date, overdue calculation, JWT subject and expiry, refresh token hashing, duplicate email rejection, refresh token reuse revoking all sessions, and logout revocation.
+- **Integration (7):** user isolation (user B gets 404 on read, update and delete of user A's task), search + filter + sort + pagination in one query, 409 on a stale RowVersion, 400 for a past due date, 401 without a token, refresh rotation with reuse rejected, and summary counts including overdue. Every error response is checked for ProblemDetails with a `traceId`.
 - **Frontend:** 6 focused tests: local to UTC date conversion without day shift (run with `TZ=America/New_York`), task form validation and submit payload, the refresh interceptor (concurrent 401s cause a single `/refresh` call; a failed refresh clears the session), and the route guard redirect.
 
 ## API
