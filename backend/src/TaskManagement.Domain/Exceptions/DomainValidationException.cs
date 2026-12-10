@@ -1,5 +1,6 @@
 namespace TaskManagement.Domain.Exceptions;
 
+
 public sealed class DomainValidationException : Exception
 {
     public DomainValidationException(string field, string message)

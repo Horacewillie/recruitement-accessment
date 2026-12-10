@@ -4,6 +4,7 @@ using IAppPasswordHasher = TaskManagement.Application.Abstractions.IPasswordHash
 
 namespace TaskManagement.Infrastructure.Auth;
 
+
 public sealed class PasswordHasherService : IAppPasswordHasher
 {
     private readonly PasswordHasher<User> _hasher = new();
