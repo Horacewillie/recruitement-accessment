@@ -1,0 +1,12 @@
+import type { ReactNode } from 'react';
+
+/** Label + control + inline error message. */
+export function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
+  return (
+    <label>
+      {label}
+      {children}
+      {error && <span className="field-error">{error}</span>}
+    </label>
+  );
+}
