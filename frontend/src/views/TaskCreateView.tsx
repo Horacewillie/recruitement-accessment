@@ -22,7 +22,7 @@ export function TaskCreateView() {
     setApiError(null);
     try {
       const task = await tasksApi.create(payload);
-      router.push(paths.task(task.id));
+      router.push(paths.tasks);
     } catch (err) {
       const apiErr = toApiError(err);
       setApiError(apiErr.message);

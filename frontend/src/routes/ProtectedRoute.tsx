@@ -16,6 +16,6 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     }
   }, [status, router, pathname]);
 
-  if (status !== 'authenticated') return <p className="muted">Loading…</p>;
+  if (status !== 'authenticated') return <p>Loading...</p>;
   return <>{children}</>;
 }

@@ -1,6 +1,6 @@
-import { TaskDetailView } from '@/views/TaskDetailView';
+import { TaskEditView } from '@/views/TaskEditView';
 
-export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditTaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <TaskDetailView id={id} />;
+  return <TaskEditView id={id} />;
 }

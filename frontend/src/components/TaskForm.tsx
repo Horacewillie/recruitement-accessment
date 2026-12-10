@@ -50,7 +50,7 @@ export function TaskForm({ mode, initialValues, serverErrors = {}, submitting, o
   const error = (key: keyof TaskFormValues) => errors[key] ?? serverErrors[key];
 
   return (
-    <form className="stack" onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} noValidate>
       <Field label="Title" error={error('title')}>
         <input value={values.title} maxLength={RULES.titleMax} onChange={(e) => set('title', e.target.value)} />
       </Field>
@@ -92,8 +92,8 @@ export function TaskForm({ mode, initialValues, serverErrors = {}, submitting, o
         </Field>
       )}
 
-      <div className="row">
-        <button type="submit" className="primary" disabled={submitting}>
+      <div>
+        <button type="submit" disabled={submitting}>
           {submitting ? 'Saving…' : mode === 'create' ? 'Create task' : 'Save changes'}
         </button>
         <button type="button" onClick={onCancel} disabled={submitting}>

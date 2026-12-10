@@ -31,7 +31,7 @@ export function RegisterView() {
     setApiError(null);
     try {
       await register(values.fullName, values.email, values.password);
-      router.replace(paths.dashboard);
+      router.replace(paths.tasks);
     } catch (err) {
       const apiErr = toApiError(err);
       setErrors(apiErr.fieldErrors as FieldErrors<RegisterValues>);
@@ -44,7 +44,7 @@ export function RegisterView() {
     <>
       <h1>Create account</h1>
       {apiError && <Alert>{apiError}</Alert>}
-      <form className="stack" onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate>
         <Field label="Full name" error={errors.fullName}>
           <input value={values.fullName} maxLength={RULES.fullNameMax} onChange={(e) => set('fullName', e.target.value)} />
         </Field>
@@ -59,7 +59,7 @@ export function RegisterView() {
             onChange={(e) => set('password', e.target.value)}
           />
         </Field>
-        <span className="muted">At least {RULES.passwordMin} characters, with a letter and a digit.</span>
+        <small>At least {RULES.passwordMin} characters, with a letter and a digit.</small>
         <Field label="Confirm password" error={errors.confirmPassword}>
           <input
             type="password"
@@ -68,7 +68,7 @@ export function RegisterView() {
             onChange={(e) => set('confirmPassword', e.target.value)}
           />
         </Field>
-        <button type="submit" className="primary" disabled={submitting}>
+        <button type="submit" disabled={submitting}>
           {submitting ? 'Creating…' : 'Register'}
         </button>
       </form>

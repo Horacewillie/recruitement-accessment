@@ -5,7 +5,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
     <label>
       {label}
       {children}
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="error">{error}</span>}
     </label>
   );
 }

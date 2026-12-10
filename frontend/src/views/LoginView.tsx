@@ -41,7 +41,7 @@ export function LoginView() {
     <>
       <h1>Log in</h1>
       {apiError && <Alert>{apiError}</Alert>}
-      <form className="stack" onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate>
         <Field label="Email" error={errors.email}>
           <input
             type="email"
@@ -58,7 +58,7 @@ export function LoginView() {
             onChange={(e) => setValues({ ...values, password: e.target.value })}
           />
         </Field>
-        <button type="submit" className="primary" disabled={submitting}>
+        <button type="submit" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </button>
       </form>

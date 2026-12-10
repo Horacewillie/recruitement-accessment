@@ -10,7 +10,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (status === 'authenticated' && !window.location.search.includes('returnTo')) router.replace(paths.dashboard);
+    if (status === 'authenticated' && !window.location.search.includes('returnTo')) router.replace(paths.tasks);
   }, [status, router]);
 
   return <main>{children}</main>;

@@ -4,8 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { tasksApi } from '@/api/tasksApi';
 import { toApiError } from '@/api/errors';
-import { Alert } from '@/components/Alert';
-import { Pagination } from '@/components/Pagination';
 import { statusLabel } from '@/components/labels';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -22,45 +20,57 @@ export function TaskListView() {
 
   useEffect(() => setFilter('search', debouncedSearch), [debouncedSearch, setFilter]);
 
-  const { data, error, loading, reload } = useApiQuery((signal) => tasksApi.list(query, signal), [query]);
+  const list = useApiQuery((signal) => tasksApi.list(query, signal), [query]);
+  const summary = useApiQuery((signal) => tasksApi.summary(signal), []);
 
   const handleDelete = async (task: Task) => {
     if (!window.confirm(`Delete "${task.title}"?`)) return;
     setActionError(null);
     try {
       await tasksApi.remove(task.id);
-      if (data && data.items.length === 1 && query.page > 1) setFilter('page', query.page - 1);
-      else reload();
+      summary.reload();
+      if (list.data && list.data.items.length === 1 && query.page > 1) setFilter('page', query.page - 1);
+      else list.reload();
     } catch (err) {
       setActionError(toApiError(err).message);
     }
   };
 
-  const hasFilters = Boolean(query.search || query.status || query.priority);
+  const s = summary.data;
+  const data = list.data;
 
   return (
     <>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>Tasks</h1>
-        <Link href={paths.newTask}>+ New task</Link>
-      </div>
+      <h1>My tasks</h1>
 
-      <div className="toolbar">
+      {s && (
+        <p>
+          Total: {s.total} | Pending: {s.pending} | In progress: {s.inProgress} | Completed: {s.completed} |{' '}
+          <span className={s.overdue > 0 ? 'error' : undefined}>Overdue: {s.overdue}</span>
+        </p>
+      )}
+      {summary.error && <p className="error">Could not load summary: {summary.error.message}</p>}
+
+      <p>
+        <Link href={paths.newTask}>New task</Link>
+      </p>
+
+      <div>
         <input
           type="search"
-          placeholder="Search title…"
+          placeholder="Search title"
           aria-label="Search"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-        />
+        />{' '}
         <select aria-label="Status" value={query.status} onChange={(e) => setFilter('status', e.target.value as typeof query.status)}>
           <option value="">All statuses</option>
-          {TASK_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {statusLabel[s]}
+          {TASK_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {statusLabel[st]}
             </option>
           ))}
-        </select>
+        </select>{' '}
         <select
           aria-label="Priority"
           value={query.priority}
@@ -72,40 +82,34 @@ export function TaskListView() {
               {p}
             </option>
           ))}
-        </select>
+        </select>{' '}
         <select aria-label="Sort by" value={query.sortBy} onChange={(e) => setFilter('sortBy', e.target.value as SortField)}>
-          <option value="dueDate">Sort: Due date</option>
-          <option value="priority">Sort: Priority</option>
-          <option value="createdAt">Sort: Created</option>
-        </select>
+          <option value="dueDate">Due date</option>
+          <option value="priority">Priority</option>
+          <option value="createdAt">Created</option>
+        </select>{' '}
         <select aria-label="Sort order" value={query.sortOrder} onChange={(e) => setFilter('sortOrder', e.target.value as SortOrder)}>
-          <option value="asc">Ascending</option>
-          <option value="desc">Descending</option>
+          <option value="asc">Asc</option>
+          <option value="desc">Desc</option>
         </select>
       </div>
 
-      {actionError && <Alert>{actionError}</Alert>}
-      {error && (
-        <Alert>
-          Could not load tasks: {error.message} <button onClick={reload}>Retry</button>
-        </Alert>
-      )}
-      {loading && !data && <p className="muted">Loading tasks…</p>}
-
-      {data && data.items.length === 0 && (
-        <p className="muted">
-          {hasFilters ? 'No tasks match your filters.' : 'You have no tasks yet. '}
-          {!hasFilters && <Link href={paths.newTask}>Create your first task</Link>}
+      {actionError && <p className="error">{actionError}</p>}
+      {list.error && (
+        <p className="error">
+          Could not load tasks: {list.error.message} <button onClick={list.reload}>Retry</button>
         </p>
       )}
+      {list.loading && !data && <p>Loading...</p>}
+      {data && data.items.length === 0 && <p>No tasks found.</p>}
 
       {data && data.items.length > 0 && (
-        <table style={{ opacity: loading ? 0.6 : 1 }}>
+        <table>
           <thead>
             <tr>
               <th>Title</th>
               <th>Due</th>
-              <th className="hide-sm">Priority</th>
+              <th>Priority</th>
               <th>Status</th>
               <th />
             </tr>
@@ -113,22 +117,16 @@ export function TaskListView() {
           <tbody>
             {data.items.map((task) => (
               <tr key={task.id}>
-                <td>
-                  <Link href={paths.task(task.id)}>{task.title}</Link>
-                </td>
-                <td className={task.isOverdue ? 'overdue' : undefined}>
+                <td>{task.title}</td>
+                <td className={task.isOverdue ? 'error' : undefined}>
                   {formatDateTime(task.dueDateUtc)}
                   {task.isOverdue && ' (overdue)'}
                 </td>
-                <td className="hide-sm">{task.priority}</td>
+                <td>{task.priority}</td>
                 <td>{statusLabel[task.status]}</td>
                 <td>
-                  <div className="row">
-                    <Link href={paths.editTask(task.id)}>Edit</Link>
-                    <button className="danger" onClick={() => void handleDelete(task)}>
-                      Delete
-                    </button>
-                  </div>
+                  <Link href={paths.editTask(task.id)}>Edit</Link>{' '}
+                  <button onClick={() => void handleDelete(task)}>Delete</button>
                 </td>
               </tr>
             ))}
@@ -136,13 +134,16 @@ export function TaskListView() {
         </table>
       )}
 
-      {data && (
-        <Pagination
-          page={data.page}
-          totalPages={data.totalPages}
-          totalCount={data.totalCount}
-          onChange={(page) => setFilter('page', page)}
-        />
+      {data && data.totalCount > 0 && (
+        <p>
+          <button disabled={data.page <= 1} onClick={() => setFilter('page', data.page - 1)}>
+            Prev
+          </button>{' '}
+          Page {data.page} of {data.totalPages}{' '}
+          <button disabled={data.page >= data.totalPages} onClick={() => setFilter('page', data.page + 1)}>
+            Next
+          </button>
+        </p>
       )}
     </>
   );

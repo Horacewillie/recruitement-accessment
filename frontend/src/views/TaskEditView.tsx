@@ -41,7 +41,7 @@ export function TaskEditView({ id }: { id: string }) {
     setServerErrors({});
     try {
       await tasksApi.update(id, { ...payload, rowVersion });
-      router.push(paths.task(id));
+      router.push(paths.tasks);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 409) {
@@ -77,7 +77,7 @@ export function TaskEditView({ id }: { id: string }) {
     }
   };
 
-  if (loading && !task) return <p className="muted">Loading…</p>;
+  if (loading && !task) return <p>Loading...</p>;
   if (error && !task) {
     return (
       <>
@@ -93,12 +93,12 @@ export function TaskEditView({ id }: { id: string }) {
       <h1>Edit task</h1>
       {conflict && (
         <Alert kind="warning">
-          <p style={{ marginTop: 0 }}>
+          <p>
             This task was changed by someone else after you opened it. Your changes were not saved.
           </p>
-          <div className="row">
+          <div>
             <button onClick={() => void loadLatest()}>Load latest version</button>
-            <button className="danger" onClick={() => void overwrite()}>
+            <button onClick={() => void overwrite()}>
               Overwrite with my changes
             </button>
           </div>
@@ -112,7 +112,7 @@ export function TaskEditView({ id }: { id: string }) {
         serverErrors={serverErrors}
         submitting={submitting}
         onSubmit={(payload) => save(payload, task.rowVersion)}
-        onCancel={() => router.push(paths.task(id))}
+        onCancel={() => router.push(paths.tasks)}
       />
     </>
   );

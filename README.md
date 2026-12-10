@@ -29,7 +29,7 @@ docker compose up --build
 | API     | http://localhost:5080/swagger         |
 | Health  | http://localhost:5080/health          |
 
-Migrations are applied and demo data is seeded on startup. Log in with `demo@taskmanager.local` / `Password123`, or register a new account.
+Migrations are applied and demo data is seeded on startup. The UI is deliberately minimal: a task list (summary counts, search, filters, sorting, paging, edit and delete) and a single form for creating and editing tasks. Log in with `demo@taskmanager.local` / `Password123`, or register a new account.
 
 > On Apple Silicon, SQL Server runs under amd64 emulation (Rosetta must be enabled in Docker Desktop).
 

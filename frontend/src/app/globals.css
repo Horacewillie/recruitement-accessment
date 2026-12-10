@@ -1,38 +1,7 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; font-size: 15px; color: #222; background: #fafafa; }
-main { max-width: 960px; margin: 0 auto; padding: 16px; }
-a { color: #0b5ed7; }
-h1 { font-size: 22px; }
-
-nav { display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #ddd; background: #fff; }
-nav .spacer { flex: 1; }
-
-form.stack, .stack { display: flex; flex-direction: column; gap: 12px; max-width: 480px; }
-label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
-input, select, textarea, button { font: inherit; padding: 6px 8px; border: 1px solid #bbb; border-radius: 4px; }
-textarea { min-height: 80px; }
-button { background: #fff; cursor: pointer; }
-button.primary { background: #0b5ed7; border-color: #0b5ed7; color: #fff; }
-button.danger { color: #b02a37; border-color: #b02a37; }
-button:disabled { opacity: 0.6; cursor: default; }
-
-.field-error { color: #b02a37; font-size: 13px; font-weight: normal; }
-.alert { padding: 8px 12px; border-radius: 4px; border: 1px solid; margin: 8px 0; }
-.alert.error { background: #fdecee; border-color: #f1aeb5; color: #842029; }
-.alert.warning { background: #fff8e1; border-color: #ffe08a; color: #664d03; }
-.muted { color: #666; }
-
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.row { display: flex; gap: 8px; align-items: center; }
-
-table { width: 100%; border-collapse: collapse; background: #fff; }
-th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
-.overdue { color: #b02a37; font-weight: 600; }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.card { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 12px; }
-.card .value { font-size: 24px; font-weight: 600; }
-
-@media (max-width: 640px) {
-  .hide-sm { display: none; }
-}
+body { font-family: sans-serif; margin: 20px; }
+main { max-width: 900px; }
+form { display: flex; flex-direction: column; gap: 10px; max-width: 400px; }
+label { display: flex; flex-direction: column; }
+table { border-collapse: collapse; margin-top: 10px; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+.error { color: red; }
