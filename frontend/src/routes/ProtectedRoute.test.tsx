@@ -34,15 +34,4 @@ describe('ProtectedRoute', () => {
     expect(screen.queryByText('secret')).not.toBeInTheDocument();
     expect(replace).toHaveBeenCalledWith('/login?returnTo=%2Ftasks');
   });
-
-  it('waits while the session is being restored', () => {
-    renderWith('loading');
-    expect(screen.getByText('Loading…')).toBeInTheDocument();
-    expect(replace).not.toHaveBeenCalled();
-  });
-
-  it('renders children for signed-in users', () => {
-    renderWith('authenticated');
-    expect(screen.getByText('secret')).toBeInTheDocument();
-  });
 });

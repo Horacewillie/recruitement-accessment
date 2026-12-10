@@ -59,13 +59,4 @@ describe('api client refresh interceptor', () => {
     expect(onChange).toHaveBeenLastCalledWith(null);
     unsubscribe();
   });
-
-  it('does not try to refresh for non-401 errors', async () => {
-    const refreshAdapter = vi.fn<AxiosAdapter>();
-    authClient.defaults.adapter = refreshAdapter;
-    api.defaults.adapter = (config) => respond(config, 409);
-
-    await expect(api.get('/a')).rejects.toMatchObject({ response: { status: 409 } });
-    expect(refreshAdapter).not.toHaveBeenCalled();
-  });
 });

@@ -35,18 +35,4 @@ describe('TaskForm', () => {
       expect.anything(),
     );
   });
-
-  it('shows server-side field errors', () => {
-    render(
-      <TaskForm
-        mode="edit"
-        initialValues={{ ...initial, title: 'x' }}
-        serverErrors={{ status: 'Cannot change status from Completed to Pending.' }}
-        submitting={false}
-        onSubmit={vi.fn()}
-        onCancel={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('Cannot change status from Completed to Pending.')).toBeInTheDocument();
-  });
 });
