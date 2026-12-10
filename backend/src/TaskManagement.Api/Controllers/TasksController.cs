@@ -17,11 +17,6 @@ public sealed class TasksController(ITaskService taskService) : ControllerBase
     public async Task<ActionResult<PagedResult<TaskDto>>> List([FromQuery] TaskQuery query, CancellationToken ct)
         => Ok(await taskService.ListAsync(query, ct));
 
-    [HttpGet("summary")]
-    [ProducesResponseType<TaskSummaryDto>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<TaskSummaryDto>> Summary(CancellationToken ct)
-        => Ok(await taskService.GetSummaryAsync(ct));
-
     [HttpGet("{id:guid}", Name = "GetTask")]
     [ProducesResponseType<TaskDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

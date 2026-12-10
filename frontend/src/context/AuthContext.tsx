@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi } from '@/api/authApi';
-import { refreshAccessToken } from '@/api/client';
 import { tokenStore } from '@/api/tokenStore';
 import type { User } from '@/types/api';
 
@@ -13,7 +12,7 @@ export interface AuthContextValue {
   status: AuthStatus;
   login: (email: string, password: string) => Promise<void>;
   register: (fullName: string, email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -28,11 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus(u ? 'authenticated' : 'unauthenticated');
     });
 
-    if (tokenStore.getRefreshToken()) {
-      refreshAccessToken().catch(() => undefined);
-    } else {
-      setStatus('unauthenticated');
-    }
+    const existing = tokenStore.getUser();
+    setUser(existing);
+    setStatus(existing ? 'authenticated' : 'unauthenticated');
     return unsubscribe;
   }, []);
 
@@ -44,11 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.setSession(await authApi.register(fullName, email, password));
   }, []);
 
-  const logout = useCallback(async () => {
-    const refreshToken = tokenStore.getRefreshToken();
-    tokenStore.clear();
-    if (refreshToken) await authApi.logout(refreshToken).catch(() => undefined);
-  }, []);
+  const logout = useCallback(() => tokenStore.clear(), []);
 
   const value = useMemo(() => ({ user, status, login, register, logout }), [user, status, login, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

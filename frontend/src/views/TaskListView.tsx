@@ -21,14 +21,12 @@ export function TaskListView() {
   useEffect(() => setFilter('search', debouncedSearch), [debouncedSearch, setFilter]);
 
   const list = useApiQuery((signal) => tasksApi.list(query, signal), [query]);
-  const summary = useApiQuery((signal) => tasksApi.summary(signal), []);
 
   const handleDelete = async (task: Task) => {
     if (!window.confirm(`Delete "${task.title}"?`)) return;
     setActionError(null);
     try {
       await tasksApi.remove(task.id);
-      summary.reload();
       if (list.data && list.data.items.length === 1 && query.page > 1) setFilter('page', query.page - 1);
       else list.reload();
     } catch (err) {
@@ -36,20 +34,11 @@ export function TaskListView() {
     }
   };
 
-  const s = summary.data;
   const data = list.data;
 
   return (
     <>
       <h1>My tasks</h1>
-
-      {s && (
-        <p>
-          Total: {s.total} | Pending: {s.pending} | In progress: {s.inProgress} | Completed: {s.completed} |{' '}
-          <span className={s.overdue > 0 ? 'error' : undefined}>Overdue: {s.overdue}</span>
-        </p>
-      )}
-      {summary.error && <p className="error">Could not load summary: {summary.error.message}</p>}
 
       <p>
         <Link href={paths.newTask}>New task</Link>

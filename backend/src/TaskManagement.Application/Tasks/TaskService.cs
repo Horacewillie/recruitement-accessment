@@ -12,7 +12,6 @@ public interface ITaskService
     Task<TaskDto> CreateAsync(CreateTaskRequest request, CancellationToken ct = default);
     Task<TaskDto> UpdateAsync(Guid id, UpdateTaskRequest request, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);
-    Task<TaskSummaryDto> GetSummaryAsync(CancellationToken ct = default);
 }
 
 internal sealed class TaskService(
@@ -79,9 +78,6 @@ internal sealed class TaskService(
         if (!await tasks.DeleteAsync(currentUser.UserId, id, ct))
             throw new NotFoundException(TaskResource);
     }
-
-    public Task<TaskSummaryDto> GetSummaryAsync(CancellationToken ct = default) =>
-        tasks.GetSummaryAsync(currentUser.UserId, clock.GetUtcNow(), ct);
 
     private static TaskDto Map(TaskItem t, DateTimeOffset now) => new(
         t.Id, t.Title, t.Description, t.DueDateUtc, t.Priority, t.Status,

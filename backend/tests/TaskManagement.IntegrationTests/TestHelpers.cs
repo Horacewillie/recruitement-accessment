@@ -34,6 +34,6 @@ internal static class TestHelpers
         return body;
     }
 
-    public static UpdateTaskRequest ToUpdate(this TaskDto task, string? title = null, TaskItemStatus? status = null) =>
-        new(title ?? task.Title, task.Description, task.DueDateUtc, task.Priority, status ?? task.Status, task.RowVersion);
+    public static UpdateTaskRequest ToUpdate(this TaskDto task, string? title = null) =>
+        new(title ?? task.Title, task.Description, task.DueDateUtc, task.Priority, task.Status, task.RowVersion);
 }

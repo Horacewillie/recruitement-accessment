@@ -1,41 +1,47 @@
 import type { AuthResponse, User } from '@/types/api';
 
-const REFRESH_KEY = 'tm.refreshToken';
-const USER_KEY = 'tm.user';
+const SESSION_KEY = 'tm.session';
 
 type Listener = (user: User | null) => void;
 
-let accessToken: string | null = null;
+interface StoredSession {
+  accessToken: string;
+  expiresAtUtc: string;
+  user: User;
+}
+
 const listeners = new Set<Listener>();
 
-const storage = (): Storage | null => (typeof window === 'undefined' ? null : window.localStorage);
+const storage = (): Storage | null => (typeof window === 'undefined' ? null : window.sessionStorage);
+
+function read(): StoredSession | null {
+  const raw = storage()?.getItem(SESSION_KEY);
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw) as StoredSession;
+    return new Date(session.expiresAtUtc).getTime() > Date.now() ? session : null;
+  } catch {
+    return null;
+  }
+}
 
 export const tokenStore = {
-  getAccessToken: () => accessToken,
+  getAccessToken: () => read()?.accessToken ?? null,
 
-  getRefreshToken: () => storage()?.getItem(REFRESH_KEY) ?? null,
-
-  getUser(): User | null {
-    const raw = storage()?.getItem(USER_KEY);
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw) as User;
-    } catch {
-      return null;
-    }
-  },
+  getUser: () => read()?.user ?? null,
 
   setSession(auth: AuthResponse) {
-    accessToken = auth.accessToken;
-    storage()?.setItem(REFRESH_KEY, auth.refreshToken);
-    storage()?.setItem(USER_KEY, JSON.stringify(auth.user));
+    const session: StoredSession = {
+      accessToken: auth.accessToken,
+      expiresAtUtc: auth.accessTokenExpiresAtUtc,
+      user: auth.user,
+    };
+    storage()?.setItem(SESSION_KEY, JSON.stringify(session));
     listeners.forEach((l) => l(auth.user));
   },
 
   clear() {
-    accessToken = null;
-    storage()?.removeItem(REFRESH_KEY);
-    storage()?.removeItem(USER_KEY);
+    storage()?.removeItem(SESSION_KEY);
     listeners.forEach((l) => l(null));
   },
 

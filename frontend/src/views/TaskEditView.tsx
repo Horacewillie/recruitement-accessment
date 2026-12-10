@@ -24,16 +24,11 @@ const toFormValues = (task: Task): TaskFormValues => ({
 
 export function TaskEditView({ id }: { id: string }) {
   const router = useRouter();
-  const { data: loaded, error, loading } = useApiQuery((signal) => tasksApi.get(id, signal), [id]);
+  const { data: task, error, loading } = useApiQuery((signal) => tasksApi.get(id, signal), [id]);
 
-  const [latest, setLatest] = useState<Task | null>(null);
-  const task = latest ?? loaded;
-
-  const [formKey, setFormKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [serverErrors, setServerErrors] = useState<FieldErrors<TaskFormValues>>({});
-  const [conflict, setConflict] = useState<TaskFormSubmit | null>(null);
 
   const save = async (payload: TaskFormSubmit, rowVersion: string) => {
     setSubmitting(true);
@@ -44,36 +39,9 @@ export function TaskEditView({ id }: { id: string }) {
       router.push(paths.tasks);
     } catch (err) {
       const apiErr = toApiError(err);
-      if (apiErr.status === 409) {
-        setConflict(payload);
-      } else {
-        setApiError(apiErr.message);
-        setServerErrors(mapTaskFieldErrors(apiErr.fieldErrors));
-      }
+      setApiError(apiErr.message);
+      setServerErrors(mapTaskFieldErrors(apiErr.fieldErrors));
       setSubmitting(false);
-    }
-  };
-
-  const loadLatest = async () => {
-    try {
-      setLatest(await tasksApi.get(id));
-      setConflict(null);
-      setFormKey((k) => k + 1);
-    } catch (err) {
-      setApiError(toApiError(err).message);
-    }
-  };
-
-  const overwrite = async () => {
-    if (!conflict) return;
-    try {
-      const fresh = await tasksApi.get(id);
-      setLatest(fresh);
-      const pending = conflict;
-      setConflict(null);
-      await save(pending, fresh.rowVersion);
-    } catch (err) {
-      setApiError(toApiError(err).message);
     }
   };
 
@@ -91,22 +59,8 @@ export function TaskEditView({ id }: { id: string }) {
   return (
     <>
       <h1>Edit task</h1>
-      {conflict && (
-        <Alert kind="warning">
-          <p>
-            This task was changed by someone else after you opened it. Your changes were not saved.
-          </p>
-          <div>
-            <button onClick={() => void loadLatest()}>Load latest version</button>
-            <button onClick={() => void overwrite()}>
-              Overwrite with my changes
-            </button>
-          </div>
-        </Alert>
-      )}
       {apiError && <Alert>{apiError}</Alert>}
       <TaskForm
-        key={formKey}
         mode="edit"
         initialValues={toFormValues(task)}
         serverErrors={serverErrors}

@@ -28,8 +28,6 @@ public sealed record UpdateTaskRequest(
     TaskItemStatus? Status,
     byte[]? RowVersion);
 
-public sealed record TaskSummaryDto(int Total, int Pending, int InProgress, int Completed, int Overdue);
-
 public static class TaskSortFields
 {
     public const string DueDate = "dueDate";

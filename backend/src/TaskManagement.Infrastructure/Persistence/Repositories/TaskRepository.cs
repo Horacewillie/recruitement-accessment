@@ -3,7 +3,6 @@ using TaskManagement.Application.Abstractions;
 using TaskManagement.Application.Common;
 using TaskManagement.Application.Tasks;
 using TaskManagement.Domain.Entities;
-using TaskManagement.Domain.Enums;
 
 namespace TaskManagement.Infrastructure.Persistence.Repositories;
 
@@ -38,21 +37,6 @@ public sealed class TaskRepository(AppDbContext db) : ITaskRepository
         if (task is not null)
             db.Entry(task).Property(t => t.RowVersion).OriginalValue = expectedRowVersion;
         return task;
-    }
-
-    public async Task<TaskSummaryDto> GetSummaryAsync(Guid userId, DateTimeOffset nowUtc, CancellationToken ct = default)
-    {
-        var summary = await Owned(userId).AsNoTracking()
-            .GroupBy(_ => 1)
-            .Select(g => new TaskSummaryDto(
-                g.Count(),
-                g.Count(t => t.Status == TaskItemStatus.Pending),
-                g.Count(t => t.Status == TaskItemStatus.InProgress),
-                g.Count(t => t.Status == TaskItemStatus.Completed),
-                g.Count(t => t.Status != TaskItemStatus.Completed && t.DueDateUtc < nowUtc)))
-            .SingleOrDefaultAsync(ct);
-
-        return summary ?? new TaskSummaryDto(0, 0, 0, 0, 0);
     }
 
     public void Add(TaskItem task) => db.Tasks.Add(task);

@@ -7,6 +7,4 @@ export const authApi = {
 
   register: (fullName: string, email: string, password: string) =>
     authClient.post<AuthResponse>('/api/auth/register', { fullName, email, password }).then((r) => r.data),
-
-  logout: (refreshToken: string) => authClient.post<void>('/api/auth/logout', { refreshToken }),
 };

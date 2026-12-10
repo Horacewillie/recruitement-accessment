@@ -1,11 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.Extensions.DependencyInjection;
 using TaskManagement.Application.Common;
 using TaskManagement.Application.Tasks;
-using TaskManagement.Domain.Entities;
 using TaskManagement.Domain.Enums;
-using TaskManagement.Infrastructure.Persistence;
 
 namespace TaskManagement.IntegrationTests;
 
@@ -63,26 +60,5 @@ public class TaskTests(ApiFactory factory)
 
         var problem = await response.AssertProblemAsync(400);
         Assert.True(problem.GetProperty("errors").TryGetProperty("DueDateUtc", out _));
-    }
-
-    [Fact]
-    public async Task Summary_counts_statuses_and_overdue()
-    {
-        var (client, auth) = await factory.CreateUserClientAsync();
-        var a = await client.CreateTaskAsync("a");
-        await client.CreateTaskAsync("b");
-        await client.PutAsJsonAsync($"/api/tasks/{a.Id}", a.ToUpdate(status: TaskItemStatus.Completed), ApiFactory.Json);
-
-        using (var scope = factory.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var now = DateTimeOffset.UtcNow;
-            db.Tasks.Add(TaskItem.Create(auth.User.Id, "overdue", null, now.AddDays(-1), TaskPriority.High, now.AddDays(-2)));
-            await db.SaveChangesAsync();
-        }
-
-        var summary = await (await client.GetAsync("/api/tasks/summary")).ReadAsync<TaskSummaryDto>();
-
-        Assert.Equal(new TaskSummaryDto(Total: 3, Pending: 2, InProgress: 0, Completed: 1, Overdue: 1), summary);
     }
 }

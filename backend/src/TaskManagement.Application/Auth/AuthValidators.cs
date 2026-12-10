@@ -39,13 +39,3 @@ public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
         RuleFor(x => x.Password).NotEmpty();
     }
 }
-
-public sealed class RefreshRequestValidator : AbstractValidator<RefreshRequest>
-{
-    public RefreshRequestValidator() => RuleFor(x => x.RefreshToken).NotEmpty();
-}
-
-public sealed class LogoutRequestValidator : AbstractValidator<LogoutRequest>
-{
-    public LogoutRequestValidator() => RuleFor(x => x.RefreshToken).NotEmpty();
-}

@@ -16,8 +16,6 @@ export interface User {
 export interface AuthResponse {
   accessToken: string;
   accessTokenExpiresAtUtc: string;
-  refreshToken: string;
-  refreshTokenExpiresAtUtc: string;
   user: User;
 }
 
@@ -40,14 +38,6 @@ export interface PagedResult<T> {
   pageSize: number;
   totalCount: number;
   totalPages: number;
-}
-
-export interface TaskSummary {
-  total: number;
-  pending: number;
-  inProgress: number;
-  completed: number;
-  overdue: number;
 }
 
 export interface TaskQuery {

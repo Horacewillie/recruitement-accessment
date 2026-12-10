@@ -15,8 +15,7 @@ public class JwtTokenServiceTests
         Issuer = "issuer",
         Audience = "audience",
         SigningKey = "unit-test-signing-key-that-is-long-enough-123",
-        AccessTokenMinutes = 15,
-        RefreshTokenDays = 7
+        AccessTokenMinutes = 15
     }), _clock);
 
     [Fact]
@@ -29,15 +28,5 @@ public class JwtTokenServiceTests
 
         Assert.Equal(user.Id.ToString(), jwt.Subject);
         Assert.Equal(_clock.GetUtcNow().AddMinutes(15), token.ExpiresAtUtc);
-    }
-
-    [Fact]
-    public void Refresh_token_hash_is_deterministic_and_not_the_raw_value()
-    {
-        var sut = CreateSut();
-        var raw = sut.GenerateRefreshToken();
-
-        Assert.Equal(sut.HashRefreshToken(raw), sut.HashRefreshToken(raw));
-        Assert.NotEqual(raw, sut.HashRefreshToken(raw));
     }
 }

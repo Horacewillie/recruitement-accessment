@@ -4,7 +4,6 @@ import type {
   PagedResult,
   Task,
   TaskQuery,
-  TaskSummary,
   UpdateTaskPayload,
 } from '@/types/api';
 
@@ -26,8 +25,6 @@ export const tasksApi = {
     api.get<PagedResult<Task>>('/api/tasks', { params: toParams(query), signal }).then((r) => r.data),
 
   get: (id: string, signal?: AbortSignal) => api.get<Task>(`/api/tasks/${id}`, { signal }).then((r) => r.data),
-
-  summary: (signal?: AbortSignal) => api.get<TaskSummary>('/api/tasks/summary', { signal }).then((r) => r.data),
 
   create: (payload: CreateTaskPayload) => api.post<Task>('/api/tasks', payload).then((r) => r.data),
 

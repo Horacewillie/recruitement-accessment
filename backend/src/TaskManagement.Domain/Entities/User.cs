@@ -16,7 +16,6 @@ public class User
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
     public ICollection<TaskItem> Tasks { get; private set; } = new List<TaskItem>();
-    public ICollection<RefreshToken> RefreshTokens { get; private set; } = new List<RefreshToken>();
 
     public static User Create(string fullName, string email, DateTimeOffset nowUtc)
     {

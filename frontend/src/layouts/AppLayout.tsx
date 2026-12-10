@@ -8,7 +8,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   return (
     <main>
       <p>
-        Logged in as {user?.fullName} <button onClick={() => void logout()}>Log out</button>
+        Logged in as {user?.fullName} <button onClick={logout}>Log out</button>
       </p>
       {children}
     </main>

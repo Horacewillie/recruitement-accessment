@@ -26,15 +26,13 @@ public class AuthServiceTests : IDisposable
             Issuer = "i",
             Audience = "a",
             SigningKey = "unit-test-signing-key-that-is-long-enough-123",
-            AccessTokenMinutes = 15,
-            RefreshTokenDays = 7
+            AccessTokenMinutes = 15
         }), _clock);
 
         _sut = new AuthService(
-            new UserRepository(_db), new RefreshTokenRepository(_db), new UnitOfWork(_db),
+            new UserRepository(_db), new UnitOfWork(_db),
             new PasswordHasherService(), tokens, _clock,
-            new RegisterRequestValidator(), new LoginRequestValidator(),
-            new RefreshRequestValidator(), new LogoutRequestValidator());
+            new RegisterRequestValidator(), new LoginRequestValidator());
     }
 
     public void Dispose() => _db.Dispose();
@@ -50,25 +48,10 @@ public class AuthServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Reusing_a_rotated_token_revokes_all_sessions()
+    public async Task Login_rejects_wrong_password()
     {
-        var first = await Register();
-        var second = await _sut.RefreshAsync(new RefreshRequest(first.RefreshToken));
-
+        await Register();
         await Assert.ThrowsAsync<AuthenticationFailedException>(() =>
-            _sut.RefreshAsync(new RefreshRequest(first.RefreshToken)));
-        await Assert.ThrowsAsync<AuthenticationFailedException>(() =>
-            _sut.RefreshAsync(new RefreshRequest(second.RefreshToken)));
-    }
-
-    [Fact]
-    public async Task Logout_revokes_the_refresh_token()
-    {
-        var response = await Register();
-
-        await _sut.LogoutAsync(new LogoutRequest(response.RefreshToken));
-
-        await Assert.ThrowsAsync<AuthenticationFailedException>(() =>
-            _sut.RefreshAsync(new RefreshRequest(response.RefreshToken)));
+            _sut.LoginAsync(new LoginRequest("jane@example.com", "WrongPassword1")));
     }
 }

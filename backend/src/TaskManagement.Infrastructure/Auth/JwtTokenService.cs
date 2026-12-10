@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -12,8 +11,6 @@ namespace TaskManagement.Infrastructure.Auth;
 public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider clock) : ITokenService
 {
     private readonly JwtOptions _options = options.Value;
-
-    public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(_options.RefreshTokenDays);
 
     public AccessToken CreateAccessToken(User user)
     {
@@ -38,18 +35,5 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider c
             signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
 
         return new AccessToken(new JwtSecurityTokenHandler().WriteToken(token), expires);
-    }
-
-    public string GenerateRefreshToken()
-    {
-        Span<byte> bytes = stackalloc byte[64];
-        RandomNumberGenerator.Fill(bytes);
-        return Base64UrlEncoder.Encode(bytes.ToArray());
-    }
-
-    public string HashRefreshToken(string refreshToken)
-    {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken));
-        return Convert.ToBase64String(hash);
     }
 }
