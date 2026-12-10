@@ -1,5 +1,4 @@
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
 using TaskManagement.Application.Abstractions;
 using TaskManagement.Application.Common;
 using TaskManagement.Domain.Entities;
@@ -15,7 +14,9 @@ public interface IAuthService
 }
 
 internal sealed class AuthService(
-    IAppDbContext db,
+    IUserRepository users,
+    IRefreshTokenRepository refreshTokens,
+    IUnitOfWork unitOfWork,
     IPasswordHasher passwordHasher,
     ITokenService tokenService,
     TimeProvider clock,
@@ -32,16 +33,16 @@ internal sealed class AuthService(
         await registerValidator.ValidateAndThrowAsync(request, ct);
 
         var email = User.NormalizeEmail(request.Email);
-        if (await db.Users.AnyAsync(u => u.Email == email, ct))
+        if (await users.EmailExistsAsync(email, ct))
             throw new ConflictException("An account with this email already exists.");
 
         var now = clock.GetUtcNow();
         var user = User.Create(request.FullName, email, now);
         user.SetPasswordHash(passwordHasher.Hash(user, request.Password));
-        db.Users.Add(user);
+        users.Add(user);
 
         var response = IssueTokens(user, now);
-        await db.SaveChangesAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return response;
     }
 
@@ -50,12 +51,12 @@ internal sealed class AuthService(
         await loginValidator.ValidateAndThrowAsync(request, ct);
 
         var email = User.NormalizeEmail(request.Email);
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
+        var user = await users.GetByEmailAsync(email, ct);
         if (user is null || !passwordHasher.Verify(user, request.Password))
             throw new AuthenticationFailedException(InvalidCredentials);
 
         var response = IssueTokens(user, clock.GetUtcNow());
-        await db.SaveChangesAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return response;
     }
 
@@ -65,9 +66,7 @@ internal sealed class AuthService(
 
         var now = clock.GetUtcNow();
         var hash = tokenService.HashRefreshToken(request.RefreshToken);
-        var stored = await db.RefreshTokens
-            .Include(t => t.User)
-            .SingleOrDefaultAsync(t => t.TokenHash == hash, ct);
+        var stored = await refreshTokens.GetByHashAsync(hash, ct);
 
         if (stored?.User is null)
             throw new AuthenticationFailedException(InvalidRefreshToken);
@@ -75,7 +74,7 @@ internal sealed class AuthService(
         if (stored.IsRevoked)
         {
             await RevokeAllActiveTokensAsync(stored.UserId, now, ct);
-            await db.SaveChangesAsync(ct);
+            await unitOfWork.SaveChangesAsync(ct);
             throw new AuthenticationFailedException(InvalidRefreshToken);
         }
 
@@ -84,7 +83,7 @@ internal sealed class AuthService(
 
         var response = IssueTokens(stored.User, now);
         stored.Revoke(now, replacedByTokenHash: tokenService.HashRefreshToken(response.RefreshToken));
-        await db.SaveChangesAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
         return response;
     }
 
@@ -93,12 +92,12 @@ internal sealed class AuthService(
         await logoutValidator.ValidateAndThrowAsync(request, ct);
 
         var hash = tokenService.HashRefreshToken(request.RefreshToken);
-        var stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.TokenHash == hash, ct);
+        var stored = await refreshTokens.GetByHashAsync(hash, ct);
 
         if (stored is null || stored.IsRevoked) return;
 
         stored.Revoke(clock.GetUtcNow());
-        await db.SaveChangesAsync(ct);
+        await unitOfWork.SaveChangesAsync(ct);
     }
 
     private AuthResponse IssueTokens(User user, DateTimeOffset now)
@@ -106,7 +105,7 @@ internal sealed class AuthService(
         var access = tokenService.CreateAccessToken(user);
         var rawRefresh = tokenService.GenerateRefreshToken();
         var refresh = RefreshToken.Issue(user.Id, tokenService.HashRefreshToken(rawRefresh), now, tokenService.RefreshTokenLifetime);
-        db.RefreshTokens.Add(refresh);
+        refreshTokens.Add(refresh);
 
         return new AuthResponse(
             access.Token,
@@ -118,10 +117,7 @@ internal sealed class AuthService(
 
     private async Task RevokeAllActiveTokensAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
     {
-        var active = await db.RefreshTokens
-            .Where(t => t.UserId == userId && t.RevokedAtUtc == null && t.ExpiresAtUtc > now)
-            .ToListAsync(ct);
-
+        var active = await refreshTokens.GetActiveForUserAsync(userId, now, ct);
         foreach (var token in active)
             token.Revoke(now);
     }

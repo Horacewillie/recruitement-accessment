@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using TaskManagement.Application.Abstractions;
 using TaskManagement.Domain.Entities;
 
 namespace TaskManagement.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();

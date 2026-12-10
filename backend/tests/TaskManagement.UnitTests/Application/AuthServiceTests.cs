@@ -5,6 +5,7 @@ using TaskManagement.Application.Auth;
 using TaskManagement.Application.Common;
 using TaskManagement.Infrastructure.Auth;
 using TaskManagement.Infrastructure.Persistence;
+using TaskManagement.Infrastructure.Persistence.Repositories;
 
 namespace TaskManagement.UnitTests.Application;
 
@@ -30,7 +31,8 @@ public class AuthServiceTests : IDisposable
         }), _clock);
 
         _sut = new AuthService(
-            _db, new PasswordHasherService(), tokens, _clock,
+            new UserRepository(_db), new RefreshTokenRepository(_db), new UnitOfWork(_db),
+            new PasswordHasherService(), tokens, _clock,
             new RegisterRequestValidator(), new LoginRequestValidator(),
             new RefreshRequestValidator(), new LogoutRequestValidator());
     }

@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
 using TaskManagement.Domain.Entities;
 using TaskManagement.Domain.Enums;
+using TaskManagement.Application.Tasks;
 
-namespace TaskManagement.Application.Tasks;
+namespace TaskManagement.Infrastructure.Persistence.Repositories;
 
 internal static class TaskQueryExtensions
 {

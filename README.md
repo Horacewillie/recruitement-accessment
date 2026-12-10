@@ -5,8 +5,8 @@ ASP.NET Core 8 Web API + Next.js (App Router, TypeScript) app for managing perso
 ```
 backend/                     ASP.NET Core solution (TaskManagement.sln)
   src/TaskManagement.Domain          Entities, enums, domain rules
-  src/TaskManagement.Application     Services, DTOs, validators, abstractions
-  src/TaskManagement.Infrastructure  EF Core, migrations, JWT and password hashing, seeder
+  src/TaskManagement.Application     Services, DTOs, validators, repository interfaces
+  src/TaskManagement.Infrastructure  EF Core, repositories, migrations, JWT and password hashing, seeder
   src/TaskManagement.Api             Controllers, exception handling, DI, Swagger
   tests/TaskManagement.UnitTests
   tests/TaskManagement.IntegrationTests
@@ -109,7 +109,7 @@ Every error is returned as `application/problem+json` with a `traceId`. Validati
 
 **Layering.** Domain, Application, Infrastructure and Api, with dependencies pointing inward. Controllers only call one service method each. Business rules live in `TaskItem`: creation and update validation, the due date rule, allowed status transitions (a completed task can be reopened to InProgress but cannot go straight back to Pending), and overdue logic. Services coordinate validation, ownership and persistence.
 
-Application services use EF Core through a narrow `IAppDbContext` instead of a repository for each entity. This is a deliberate trade-off. The Application layer depends on EF Core abstractions, but queries stay composable `IQueryable`s that are translated fully to SQL, and I avoid a repository layer that would only pass calls through.
+Data access goes through repositories (`ITaskRepository`, `IUserRepository`, `IRefreshTokenRepository`) and an `IUnitOfWork`. The interfaces are defined in Application, which has no EF Core dependency, and the EF Core implementations live in Infrastructure. The repositories are query-oriented rather than generic CRUD: `ITaskRepository.ListAsync` and `GetSummaryAsync` build the filtering, sorting, paging and aggregation in SQL and project straight into DTOs. `IUnitOfWork` turns `DbUpdateConcurrencyException` into an application-level `ConcurrencyConflictException`. The trade-off is a few more types, and the repositories return Application DTOs for read queries. That keeps reads efficient, at the cost of a stricter separation between domain and read models.
 
 **Auth and token storage.**
 - Access tokens are HMAC-SHA256 JWTs that expire after 15 minutes, with 30 seconds of clock skew. The user id always comes from the validated `sub` claim (`ICurrentUser`), never from the route, query or body.

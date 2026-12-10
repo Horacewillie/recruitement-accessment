@@ -1,9 +1,7 @@
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
 using TaskManagement.Application.Abstractions;
 using TaskManagement.Application.Common;
 using TaskManagement.Domain.Entities;
-using TaskManagement.Domain.Enums;
 
 namespace TaskManagement.Application.Tasks;
 
@@ -18,7 +16,8 @@ public interface ITaskService
 }
 
 internal sealed class TaskService(
-    IAppDbContext db,
+    ITaskRepository tasks,
+    IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider clock,
     IValidator<TaskQuery> queryValidator,
@@ -27,33 +26,15 @@ internal sealed class TaskService(
 {
     private const string TaskResource = "Task";
 
-    private IQueryable<TaskItem> OwnedTasks => db.Tasks.Where(t => t.UserId == currentUser.UserId);
-
     public async Task<PagedResult<TaskDto>> ListAsync(TaskQuery query, CancellationToken ct = default)
     {
         await queryValidator.ValidateAndThrowAsync(query, ct);
-
-        var filtered = OwnedTasks.AsNoTracking().ApplyFilters(query);
-
-        var totalCount = await filtered.CountAsync(ct);
-        var items = await filtered
-            .ApplySorting(query)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(TaskQueryExtensions.ToDto(clock.GetUtcNow()))
-            .ToListAsync(ct);
-
-        return new PagedResult<TaskDto>(items, query.Page, query.PageSize, totalCount);
+        return await tasks.ListAsync(currentUser.UserId, query, clock.GetUtcNow(), ct);
     }
 
-    public async Task<TaskDto> GetAsync(Guid id, CancellationToken ct = default)
-    {
-        return await OwnedTasks.AsNoTracking()
-                   .Where(t => t.Id == id)
-                   .Select(TaskQueryExtensions.ToDto(clock.GetUtcNow()))
-                   .SingleOrDefaultAsync(ct)
-               ?? throw new NotFoundException(TaskResource);
-    }
+    public async Task<TaskDto> GetAsync(Guid id, CancellationToken ct = default) =>
+        await tasks.GetDtoAsync(currentUser.UserId, id, clock.GetUtcNow(), ct)
+        ?? throw new NotFoundException(TaskResource);
 
     public async Task<TaskDto> CreateAsync(CreateTaskRequest request, CancellationToken ct = default)
     {
@@ -68,8 +49,8 @@ internal sealed class TaskService(
             request.Priority!.Value,
             now);
 
-        db.Tasks.Add(task);
-        await db.SaveChangesAsync(ct);
+        tasks.Add(task);
+        await unitOfWork.SaveChangesAsync(ct);
         return Map(task, now);
     }
 
@@ -77,10 +58,8 @@ internal sealed class TaskService(
     {
         await updateValidator.ValidateAndThrowAsync(request, ct);
 
-        var task = await OwnedTasks.SingleOrDefaultAsync(t => t.Id == id, ct)
+        var task = await tasks.GetForUpdateAsync(currentUser.UserId, id, request.RowVersion!, ct)
                    ?? throw new NotFoundException(TaskResource);
-
-        db.Entry(task).Property(t => t.RowVersion).OriginalValue = request.RowVersion!;
 
         var now = clock.GetUtcNow();
         task.Update(
@@ -91,42 +70,18 @@ internal sealed class TaskService(
             request.Status!.Value,
             now);
 
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConcurrencyConflictException(
-                "The task was modified by someone else. Reload it and apply your changes again.");
-        }
-
+        await unitOfWork.SaveChangesAsync(ct);
         return Map(task, now);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        var deleted = await OwnedTasks.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
-        if (deleted == 0)
+        if (!await tasks.DeleteAsync(currentUser.UserId, id, ct))
             throw new NotFoundException(TaskResource);
     }
 
-    public async Task<TaskSummaryDto> GetSummaryAsync(CancellationToken ct = default)
-    {
-        var now = clock.GetUtcNow();
-
-        var summary = await OwnedTasks.AsNoTracking()
-            .GroupBy(_ => 1)
-            .Select(g => new TaskSummaryDto(
-                g.Count(),
-                g.Count(t => t.Status == TaskItemStatus.Pending),
-                g.Count(t => t.Status == TaskItemStatus.InProgress),
-                g.Count(t => t.Status == TaskItemStatus.Completed),
-                g.Count(t => t.Status != TaskItemStatus.Completed && t.DueDateUtc < now)))
-            .SingleOrDefaultAsync(ct);
-
-        return summary ?? new TaskSummaryDto(0, 0, 0, 0, 0);
-    }
+    public Task<TaskSummaryDto> GetSummaryAsync(CancellationToken ct = default) =>
+        tasks.GetSummaryAsync(currentUser.UserId, clock.GetUtcNow(), ct);
 
     private static TaskDto Map(TaskItem t, DateTimeOffset now) => new(
         t.Id, t.Title, t.Description, t.DueDateUtc, t.Priority, t.Status,
